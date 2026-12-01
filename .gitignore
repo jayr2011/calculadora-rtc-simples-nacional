@@ -25,3 +25,29 @@ replay_pid*
 
 # Build
 .mirror-manifest
+target/
+
+# Banco SQLite local e scripts Flyway externos
+calculadora/
+flyway/
+*.db
+*.sqlite
+*.sqlite3
+
+# Variáveis de ambiente locais
+.env
+.env.*
+!.env.example
+
+# IDEs / editores
+.vscode/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+

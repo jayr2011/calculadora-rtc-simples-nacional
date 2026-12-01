@@ -2,6 +2,7 @@ package br.gov.serpro.rtc.testesintegracao;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
@@ -67,12 +68,12 @@ class ValidacaoNomenclaturaSimplesTest {
     }
 
     private void assertFalhaDeItem(JsonNode corpo, String code, String pointer) {
-        assertEquals("INCONSISTENCIA_ENTRADA", corpo.at("/objetos/0/estadoItem").asText());
-        assertEquals(code, corpo.at("/objetos/0/erros/0/code").asText());
-        assertEquals(pointer, corpo.at("/objetos/0/erros/0/pointer").asText());
-        assertEquals("CALCULADO", corpo.at("/objetos/1/estadoItem").asText());
-        assertEquals("1000.00", corpo.at("/total/vRBSNtot").asText());
-        assertEquals("1000.00", corpo.at("/total/vBC").asText());
+        assertEquals("INCONSISTENCIA_ENTRADA", corpo.at("/objetos/0/estadoItem").asString());
+        assertEquals(code, corpo.at("/objetos/0/erros/0/code").asString());
+        assertEquals(pointer, corpo.at("/objetos/0/erros/0/pointer").asString());
+        assertEquals("CALCULADO", corpo.at("/objetos/1/estadoItem").asString());
+        assertEquals("1000.00", corpo.at("/total/vRBSNtot").asString());
+        assertEquals("1000.00", corpo.at("/total/vBC").asString());
     }
 
     @Test
@@ -85,7 +86,7 @@ class ValidacaoNomenclaturaSimplesTest {
     void ncmInexistenteNoBancoRealNoNaoAssistido() throws Exception {
         JsonNode corpo = enviar(NAO_ASSISTIDO, naoAssistido(item("200003", "\"ncm\":\"99999999\"")));
         assertFalhaDeItem(corpo, "VSN-049", "#/itens/0/ncm");
-        assertTrue(corpo.at("/objetos/0/erros/0/detail").asText().contains("99999999"));
+        assertTrue(corpo.at("/objetos/0/erros/0/detail").asString().contains("99999999"));
     }
 
     @Test
@@ -99,7 +100,7 @@ class ValidacaoNomenclaturaSimplesTest {
             assertFalhaDeItem(corpo, "VSN-051", "#/itens/0/nbs");
         }
         JsonNode semNomenclatura = enviar(CLASSICO, classico(item("000001", null)));
-        assertEquals("CALCULADO", semNomenclatura.at("/objetos/0/estadoItem").asText());
+        assertEquals("CALCULADO", semNomenclatura.at("/objetos/0/estadoItem").asString());
     }
 
     @Test
@@ -111,22 +112,22 @@ class ValidacaoNomenclaturaSimplesTest {
     @Test
     void ncmVigenteEAplicavelNoBancoRealCalculaNosDoisEndpoints() throws Exception {
         JsonNode novo = enviar(NAO_ASSISTIDO, naoAssistido(item("200003", "\"ncm\":\"10062010\"")));
-        assertEquals("CALCULADO", novo.at("/objetos/0/estadoItem").asText());
+        assertEquals("CALCULADO", novo.at("/objetos/0/estadoItem").asString());
         assertTrue(novo.at("/objetos/0/erros").isMissingNode());
-        assertEquals("1500.00", novo.at("/total/vRBSNtot").asText());
-        assertEquals("1500.00", novo.at("/total/vBC").asText());
+        assertEquals("1500.00", novo.at("/total/vRBSNtot").asString());
+        assertEquals("1500.00", novo.at("/total/vBC").asString());
 
         JsonNode classicoValido = enviar(CLASSICO, classico(item("200003", "\"ncm\":\"10062010\"")));
-        assertEquals("CALCULADO", classicoValido.at("/objetos/0/estadoItem").asText());
+        assertEquals("CALCULADO", classicoValido.at("/objetos/0/estadoItem").asString());
         assertTrue(classicoValido.at("/objetos/0/erros").isMissingNode());
-        assertEquals("1500.00", classicoValido.at("/total/vRBSNtot").asText());
+        assertEquals("1500.00", classicoValido.at("/total/vRBSNtot").asString());
         assertFalse(classicoValido.path("errors").isArray());
     }
 
     @Test
     void aliasMaiusculoNcmContinuaAceitoPorCompatibilidade() throws Exception {
         JsonNode corpo = enviar(CLASSICO, classico(item("200003", "\"NCM\":\"10062010\"")));
-        assertEquals("CALCULADO", corpo.at("/objetos/0/estadoItem").asText());
+        assertEquals("CALCULADO", corpo.at("/objetos/0/estadoItem").asString());
         assertTrue(corpo.at("/objetos/0/erros").isMissingNode());
     }
 
@@ -139,7 +140,7 @@ class ValidacaoNomenclaturaSimplesTest {
                     operacaoClassica(tpDoc, item("200003", "\"ncm\":\"00\"")));
             JsonNode oitoDigitos = enviar(CLASSICO,
                     operacaoClassica(tpDoc, item("200003", "\"ncm\":\"00000000\"")));
-            assertEquals("VSN-042", ausente.at("/objetos/0/erros/0/code").asText());
+            assertEquals("VSN-042", ausente.at("/objetos/0/erros/0/code").asString());
             assertEquals(ausente.at("/objetos/0/erros").toString(), doisDigitos.at("/objetos/0/erros").toString());
             assertEquals(ausente.at("/objetos/0/erros").toString(), oitoDigitos.at("/objetos/0/erros").toString());
         }
@@ -149,7 +150,7 @@ class ValidacaoNomenclaturaSimplesTest {
     void ncmZeroNoNaoAssistidoEhEquivalenteAAusencia() throws Exception {
         JsonNode ausente = enviar(NAO_ASSISTIDO, naoAssistido(item("000001", null)));
         JsonNode zerado = enviar(NAO_ASSISTIDO, naoAssistido(item("000001", "\"ncm\":\"00000000\"")));
-        assertEquals("CALCULADO", ausente.at("/objetos/0/estadoItem").asText());
+        assertEquals("CALCULADO", ausente.at("/objetos/0/estadoItem").asString());
         assertEquals(ausente.at("/objetos/0"), zerado.at("/objetos/0"));
         assertEquals(ausente.at("/total"), zerado.at("/total"));
     }
@@ -163,8 +164,8 @@ class ValidacaoNomenclaturaSimplesTest {
             String itemComNcmZeroENbs = item("200003", "\"ncm\":\"00\",\"nbs\":\"122012000\"");
             JsonNode nbsSozinho = enviar(CLASSICO, operacaoClassica(tpDoc, itemComNbs));
             JsonNode ncmZeroENbs = enviar(CLASSICO, operacaoClassica(tpDoc, itemComNcmZeroENbs));
-            assertEquals(nbsSozinho.at("/objetos/0/estadoItem").asText(),
-                    ncmZeroENbs.at("/objetos/0/estadoItem").asText());
+            assertEquals(nbsSozinho.at("/objetos/0/estadoItem").asString(),
+                    ncmZeroENbs.at("/objetos/0/estadoItem").asString());
             assertEquals(nbsSozinho.at("/objetos/0/erros").toString(),
                     ncmZeroENbs.at("/objetos/0/erros").toString());
             assertFalse(ncmZeroENbs.at("/objetos/0/erros").toString().contains("VSN-041"));
@@ -175,15 +176,15 @@ class ValidacaoNomenclaturaSimplesTest {
     void ncmZeroNaoEhAceitoPorDocumentoSemPermissaoEValoresNaoExatosNaoSaoNormalizados() throws Exception {
         // CT-e (57) tem tratamento ativo no catálogo, mas não permite NCM zero.
         JsonNode semPermissao = enviar(CLASSICO, operacaoClassica("57", item("200003", "\"ncm\":\"00\"")));
-        assertEquals("INCONSISTENCIA_ENTRADA", semPermissao.at("/objetos/0/estadoItem").asText());
-        assertEquals("VSN-051", semPermissao.at("/objetos/0/erros/0/code").asText());
+        assertEquals("INCONSISTENCIA_ENTRADA", semPermissao.at("/objetos/0/estadoItem").asString());
+        assertEquals("VSN-051", semPermissao.at("/objetos/0/erros/0/code").asString());
 
         for (String ncm : new String[] {"000000000", " 00 "}) {
             JsonNode naoExato = enviar(CLASSICO,
                     operacaoClassica("55", item("200003", "\"ncm\":\"" + ncm + "\"")));
-            assertEquals("INCONSISTENCIA_ENTRADA", naoExato.at("/objetos/0/estadoItem").asText(), ncm);
+            assertEquals("INCONSISTENCIA_ENTRADA", naoExato.at("/objetos/0/estadoItem").asString(), ncm);
             assertFalse(naoExato.at("/objetos/0/erros").isMissingNode());
-            assertFalse("VSN-042".equals(naoExato.at("/objetos/0/erros/0/code").asText()), ncm);
+            assertNotEquals("VSN-042", naoExato.at("/objetos/0/erros/0/code").asString(), ncm);
         }
     }
 
@@ -201,9 +202,9 @@ class ValidacaoNomenclaturaSimplesTest {
                  "ncm":"10062010","tribISSQN":"1","tpRetISSQN":"1"}
                 """;
         JsonNode corpo = enviar(CLASSICO, operacaoClassica("91", itemNfse));
-        assertEquals("INCONSISTENCIA_ENTRADA", corpo.at("/objetos/0/estadoItem").asText());
-        assertEquals("VSN-045", corpo.at("/objetos/0/erros/0/code").asText());
-        assertEquals("#/itens/0/ncm", corpo.at("/objetos/0/erros/0/pointer").asText());
+        assertEquals("INCONSISTENCIA_ENTRADA", corpo.at("/objetos/0/estadoItem").asString());
+        assertEquals("VSN-045", corpo.at("/objetos/0/erros/0/code").asString());
+        assertEquals("#/itens/0/ncm", corpo.at("/objetos/0/erros/0/pointer").asString());
     }
 
     @Test
@@ -215,12 +216,12 @@ class ValidacaoNomenclaturaSimplesTest {
                 """;
         JsonNode corpo = enviar(CLASSICO, operacaoClassica("55", itemInvalido));
         JsonNode erros = corpo.at("/objetos/0/erros");
-        assertEquals("INCONSISTENCIA_ENTRADA", corpo.at("/objetos/0/estadoItem").asText());
+        assertEquals("INCONSISTENCIA_ENTRADA", corpo.at("/objetos/0/estadoItem").asString());
         assertTrue(erros.size() >= 2, erros::toString);
-        assertEquals("VSN-002", erros.get(0).path("code").asText());
-        assertEquals("#/itens/0/baseCalculo", erros.get(0).path("pointer").asText());
-        assertEquals("VSN-041", erros.get(1).path("code").asText());
-        assertEquals("#/itens/0/ncm", erros.get(1).path("pointer").asText());
+        assertEquals("VSN-002", erros.get(0).path("code").asString());
+        assertEquals("#/itens/0/baseCalculo", erros.get(0).path("pointer").asString());
+        assertEquals("VSN-041", erros.get(1).path("code").asString());
+        assertEquals("#/itens/0/ncm", erros.get(1).path("pointer").asString());
     }
 
     @Test
@@ -231,9 +232,9 @@ class ValidacaoNomenclaturaSimplesTest {
                   "nbs":"122012000","tribISSQN":"1","tpRetISSQN":"1"}
                 """;
         JsonNode resposta = enviar(CLASSICO, operacaoClassica("91", itemNfse));
-        assertEquals("CALCULADO", resposta.at("/objetos/0/estadoItem").asText());
+        assertEquals("CALCULADO", resposta.at("/objetos/0/estadoItem").asString());
         assertTrue(resposta.at("/objetos/0/erros").isMissingNode());
-        assertEquals("500.00", resposta.at("/total/vRBSNtot").asText());
+        assertEquals("500.00", resposta.at("/total/vRBSNtot").asString());
     }
 
     @Test
@@ -248,8 +249,8 @@ class ValidacaoNomenclaturaSimplesTest {
         JsonNode minusculo = enviar(CLASSICO, operacaoClassica("91", itemNfseMinusculo));
         JsonNode maiusculo = enviar(CLASSICO, operacaoClassica("91", itemNfseMaiusculo));
 
-        assertEquals("CALCULADO", minusculo.at("/objetos/0/estadoItem").asText());
-        assertEquals("CALCULADO", maiusculo.at("/objetos/0/estadoItem").asText());
+        assertEquals("CALCULADO", minusculo.at("/objetos/0/estadoItem").asString());
+        assertEquals("CALCULADO", maiusculo.at("/objetos/0/estadoItem").asString());
         assertEquals(minusculo.at("/objetos/0"), maiusculo.at("/objetos/0"));
         assertEquals(minusculo.at("/total"), maiusculo.at("/total"));
     }

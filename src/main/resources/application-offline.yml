@@ -2,7 +2,6 @@
 # ATENÇÃO: este arquivo é cópia do application.yml (configuração base da nuvem);
 # replicar aqui qualquer mudança feita lá (e vice-versa).
 # Nota: arquivos específicos de perfil não podem conter a chave spring.profiles.active.
-# Exceção à cópia: a URL de download do banco não tem valor padrão aqui.
 info:
   app:
     version: '@project.version@'
@@ -10,15 +9,6 @@ info:
 application:
   db:
     filename: calculadora-pro.db
-    download:
-      # URL de onde o banco é baixado na subida, caso o arquivo ainda não exista em ./calculadora/db/
-      # (ver DatabaseDownloadService). Sem valor padrão: no perfil offline o banco já vem na pasta.
-      # Base do endereço, sem o nome do arquivo: DatabaseDownloadService completa com application.db.filename.
-      url: ${DB_DOWNLOAD_URL:}
-      target-dir: calculadora/db
-      connect-timeout: 5s
-      read-timeout: 30s
-      tentativas: ${API_SIMPLES_DB_DOWNLOAD_TENTATIVAS:3}
 
 spring:
   application:

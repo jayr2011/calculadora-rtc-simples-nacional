@@ -219,7 +219,7 @@ class SimplesNacionalControllerTest {
                 """;
 
         mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
-            .andExpect(status().isUnprocessableEntity())
+            .andExpect(status().isUnprocessableContent())
             .andExpect(jsonPath("$.errors[0].code").value("VSN-024"));
     }
 
@@ -269,7 +269,7 @@ class SimplesNacionalControllerTest {
     void atividadeSemVinculoAlgum_naoCalculadaEmNenhumDocumentoHabilitado() throws Exception {
         // Whitelist (mundo fechado): as atividades '05' e '06' constam do
         // catálogo mas não têm vínculo com documento algum na associativa —
-        // em TODO documento habilitado o item resulta em NAO_CALCULADO, sem
+        // em TODO documento habilitado o item resulta em NAO_CALCULADO, sem erro
         // erro (NT 2026.005, §5.3.4, Observação 2).
         for (String cAtivSN : List.of("05", "06")) {
             for (String tpDoc : List.of("55", "65", "91")) {
@@ -743,7 +743,7 @@ class SimplesNacionalControllerTest {
                 """;
 
         mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
-            .andExpect(status().isUnprocessableEntity())
+            .andExpect(status().isUnprocessableContent())
             .andExpect(jsonPath("$.errors[0].code").value("VSN-019"));
     }
 
@@ -774,7 +774,7 @@ class SimplesNacionalControllerTest {
                     """.formatted(tpDoc);
 
             mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
-                .andExpect(status().isUnprocessableEntity())
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.errors[0].code").value("VSN-015"));
         }
     }
@@ -804,7 +804,7 @@ class SimplesNacionalControllerTest {
                     """.formatted(tpDoc);
 
             mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
-                .andExpect(status().isUnprocessableEntity())
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.errors[0].code").value("VSN-015"))
                 .andExpect(jsonPath("$.errors[0].pointer").value("#/tpDoc"));
         }
@@ -824,7 +824,7 @@ class SimplesNacionalControllerTest {
                 """;
 
         mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
-            .andExpect(status().isUnprocessableEntity())
+            .andExpect(status().isUnprocessableContent())
             .andExpect(jsonPath("$.errors[0].code").value("VSN-011"));
     }
 
@@ -856,7 +856,7 @@ class SimplesNacionalControllerTest {
                     """.formatted(data);
 
             mockMvc.perform(post(ENDPOINT).contentType(MediaType.APPLICATION_JSON).content(json))
-                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(status().isUnprocessableContent())
                     .andExpect(jsonPath("$.errors[0].code").value("VSN-015"))
                     .andExpect(jsonPath("$.errors[0].pointer").value("#/tpDoc"));
         }

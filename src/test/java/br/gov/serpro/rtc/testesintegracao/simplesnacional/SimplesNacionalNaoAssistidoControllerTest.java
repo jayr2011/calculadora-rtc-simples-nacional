@@ -136,17 +136,17 @@ class SimplesNacionalNaoAssistidoControllerTest {
         }
 
         String ponteiroErro() {
-            return corpo.path("errors").get(0).path("pointer").asText();
+            return corpo.path("errors").get(0).path("pointer").asString();
         }
 
         List<String> codigosErro() {
             List<String> codigos = new ArrayList<>();
-            corpo.path("errors").forEach(erro -> codigos.add(erro.path("code").asText()));
+            corpo.path("errors").forEach(erro -> codigos.add(erro.path("code").asString()));
             return codigos;
         }
 
         String texto(String caminho) {
-            return corpo.at(caminho).asText();
+            return corpo.at(caminho).asString();
         }
     }
 
@@ -203,7 +203,7 @@ class SimplesNacionalNaoAssistidoControllerTest {
     void tabela32_crt4_mensagemNoVocabularioRecebido() throws Exception {
         Resposta resposta = enviar(crt("55", "4", null, linha(), itemCrt(1, "01", "000001", "1000.00")));
         assertEquals("#/CRT", resposta.ponteiroErro());
-        assertTrue(resposta.corpo().path("errors").get(0).path("detail").asText().contains("MEI (CRT=4)"));
+        assertTrue(resposta.corpo().path("errors").get(0).path("detail").asString().contains("MEI (CRT=4)"));
     }
 
     // ─── Tabela 3.3: família NFS-e ─────────────────────────────────────────────
@@ -273,11 +273,11 @@ class SimplesNacionalNaoAssistidoControllerTest {
         assertEquals(200, resposta.status(), resposta.corpo()::toString);
         assertEquals("SOMENTE_RECEITA", resposta.texto("/oper/regimeApuracao"));
         assertTrue(resposta.corpo().path("resolucaoAliquotas").isMissingNode());
-        assertEquals("NAO_CALCULADO", resposta.objeto(0).path("estadoItem").asText());
-        assertEquals("1000.00", resposta.trib(0).path("vRBSNitem").asText());
-        assertEquals("1", resposta.trib(0).path("tpRBSN").asText());
+        assertEquals("NAO_CALCULADO", resposta.objeto(0).path("estadoItem").asString());
+        assertEquals("1000.00", resposta.trib(0).path("vRBSNitem").asString());
+        assertEquals("1", resposta.trib(0).path("tpRBSN").asString());
         assertTrue(resposta.trib(0).path("vBC").isMissingNode());
-        assertEquals("0.00", resposta.trib(1).path("vRBSNitem").asText());
+        assertEquals("0.00", resposta.trib(1).path("vRBSNitem").asString());
         assertEquals("1000.00", resposta.texto("/total/vRBSNtot"));
         assertTrue(resposta.corpo().path("total").path("vCBSSNtot").isMissingNode());
     }
@@ -287,12 +287,12 @@ class SimplesNacionalNaoAssistidoControllerTest {
         Resposta resposta = enviar(nfse("4", "3", "1", null, item("cAtivSN", "07")));
         assertEquals(200, resposta.status(), resposta.corpo()::toString);
         assertEquals("SOMENTE_RECEITA", resposta.texto("/oper/regimeApuracao"));
-        assertEquals("NAO_CALCULADO", resposta.objeto(0).path("estadoItem").asText());
-        assertEquals("10000.00", resposta.trib(0).path("vRBSNitem").asText());
+        assertEquals("NAO_CALCULADO", resposta.objeto(0).path("estadoItem").asString());
+        assertEquals("10000.00", resposta.trib(0).path("vRBSNitem").asString());
 
         Resposta semCClassTrib = enviar(nfse("3", "3", "1", null, mapa("numero", 1, "baseCalculo", "10.00")));
-        assertEquals("INCONSISTENCIA_ENTRADA", semCClassTrib.objeto(0).path("estadoItem").asText());
-        assertEquals("VSN-020", semCClassTrib.objeto(0).path("erros").get(0).path("code").asText());
+        assertEquals("INCONSISTENCIA_ENTRADA", semCClassTrib.objeto(0).path("estadoItem").asString());
+        assertEquals("VSN-020", semCClassTrib.objeto(0).path("erros").get(0).path("code").asString());
     }
 
     // ─── Exigência condicional de aliquotasEfetivas e de fatorR ────────────────
@@ -314,13 +314,13 @@ class SimplesNacionalNaoAssistidoControllerTest {
                 "tpRetISSQN", "1")));
         assertEquals(200, resposta.status());
         JsonNode erro = resposta.objeto(0).path("erros").get(0);
-        assertEquals("VSN-040", erro.path("code").asText());
-        assertEquals("#/aliquotasEfetivas/fatorR", erro.path("pointer").asText());
-        assertEquals("FATOR_R_AUSENTE", resposta.resolucao(0).path("motivo").asText());
+        assertEquals("VSN-040", erro.path("code").asString());
+        assertEquals("#/aliquotasEfetivas/fatorR", erro.path("pointer").asString());
+        assertEquals("FATOR_R_AUSENTE", resposta.resolucao(0).path("motivo").asString());
         // Atividade sem fator r: o fatorR não é exigido.
         Resposta outra = enviar(nfse("3", "1", "1", semFatorR, item("cAtivSN", "07", "tribISSQN", "1",
                 "tpRetISSQN", "1")));
-        assertEquals("CALCULADO", outra.objeto(0).path("estadoItem").asText());
+        assertEquals("CALCULADO", outra.objeto(0).path("estadoItem").asString());
         assertTrue(outra.corpo().at("/resolucaoAliquotas/fatorR").isNull());
     }
 
@@ -330,7 +330,7 @@ class SimplesNacionalNaoAssistidoControllerTest {
         Map<String, Object> soAnexoIII = mapa("fatorR", false,
                 "anexoIII", anexoComIss("2.2154", "0.0257", par("1.99", "0.0231")));
         assertEquals("CALCULADO", enviar(nfse("3", "1", "1", soAnexoIII, item("cAtivSN", "07", "tribISSQN", "1",
-                "tpRetISSQN", "1"))).objeto(0).path("estadoItem").asText());
+                "tpRetISSQN", "1"))).objeto(0).path("estadoItem").asString());
 
         // Anexo V (não usado) fora do formato: erro global, com o caminho completo.
         Map<String, Object> invalida = linha();
@@ -340,7 +340,7 @@ class SimplesNacionalNaoAssistidoControllerTest {
         assertEquals(422, resposta.status());
         assertEquals(List.of("VSN-005", "VSN-007"), resposta.codigosErro());
         assertEquals("#/aliquotasEfetivas/anexoV/pCBSSN", resposta.ponteiroErro());
-        assertTrue(resposta.corpo().path("errors").get(1).path("detail").asText().contains("negativo"));
+        assertTrue(resposta.corpo().path("errors").get(1).path("detail").asString().contains("negativo"));
     }
 
     @Test
@@ -350,20 +350,20 @@ class SimplesNacionalNaoAssistidoControllerTest {
         semCbs.put("anexoIII", anexoComIss("2.2154", "0.0257", par(null, "0.0231")));
         Resposta resposta = enviar(nfse("3", "1", "1", semCbs, item("cAtivSN", "07", "tribISSQN", "2")));
         JsonNode erro = resposta.objeto(0).path("erros").get(0);
-        assertEquals("VSN-004", erro.path("code").asText());
-        assertEquals("#/aliquotasEfetivas/anexoIII/semRedistribuicaoISS/pCBSSN", erro.path("pointer").asText());
+        assertEquals("VSN-004", erro.path("code").asString());
+        assertEquals("#/aliquotasEfetivas/anexoIII/semRedistribuicaoISS/pCBSSN", erro.path("pointer").asString());
 
         // Par com do Anexo III sem o IBS, com regime que gera IBS.
         Map<String, Object> semIbs = linha();
         semIbs.put("anexoIII", anexoComIss("2.2154", null, par("1.99", "0.0231")));
         JsonNode erroIbs = enviar(nfse("3", "1", "1", semIbs, item("cAtivSN", "07", "tribISSQN", "1",
                 "tpRetISSQN", "1"))).objeto(0).path("erros").get(0);
-        assertEquals("VSN-006", erroIbs.path("code").asText());
-        assertEquals("#/aliquotasEfetivas/anexoIII/pIBSSN", erroIbs.path("pointer").asText());
+        assertEquals("VSN-006", erroIbs.path("code").asString());
+        assertEquals("#/aliquotasEfetivas/anexoIII/pIBSSN", erroIbs.path("pointer").asString());
 
         // Regime que não gera IBS (3+2): o IBS ausente não é exigido.
         assertEquals("CALCULADO", enviar(nfse("3", "2", "1", semIbs, item("cAtivSN", "07", "tribISSQN", "1",
-                "tpRetISSQN", "1"))).objeto(0).path("estadoItem").asText());
+                "tpRetISSQN", "1"))).objeto(0).path("estadoItem").asString());
     }
 
     // ─── Regras do par de alíquotas ────────────────────────────────────────────
@@ -371,37 +371,37 @@ class SimplesNacionalNaoAssistidoControllerTest {
     @Test
     void regra1_documento_atividadeNaoAdmitidaNaNfse() throws Exception {
         Resposta resposta = enviarNfsePadrao("01");
-        assertEquals("NAO_CALCULADO", resposta.objeto(0).path("estadoItem").asText());
-        assertEquals("DOCUMENTO", resposta.resolucao(0).path("regraAliquota").asText());
+        assertEquals("NAO_CALCULADO", resposta.objeto(0).path("estadoItem").asString());
+        assertEquals("DOCUMENTO", resposta.resolucao(0).path("regraAliquota").asString());
         assertTrue(resposta.resolucao(0).path("tipoAliquota").isNull());
-        assertEquals("ATIVIDADE_INADMISSIVEL_NO_DOCUMENTO", resposta.resolucao(0).path("motivo").asText());
+        assertEquals("ATIVIDADE_INADMISSIVEL_NO_DOCUMENTO", resposta.resolucao(0).path("motivo").asString());
     }
 
     @Test
     void regra2_atividadeNaoTributada_nasDuasFamilias() throws Exception {
         Resposta nfse = enviar(nfse("3", "1", "1", linha(), item("cAtivSN", "90", "cClassTrib", "200019")));
-        assertEquals("SEM_ALIQUOTA", nfse.resolucao(0).path("tipoAliquota").asText());
-        assertEquals("ATIVIDADE_NAO_TRIBUTADA", nfse.resolucao(0).path("regraAliquota").asText());
-        assertEquals("0", nfse.resolucao(0).path("pCBSSN").asText());
-        assertEquals("CALCULADO", nfse.objeto(0).path("estadoItem").asText());
-        assertEquals("0.00", nfse.trib(0).path("vCBSSN").asText());
+        assertEquals("SEM_ALIQUOTA", nfse.resolucao(0).path("tipoAliquota").asString());
+        assertEquals("ATIVIDADE_NAO_TRIBUTADA", nfse.resolucao(0).path("regraAliquota").asString());
+        assertEquals("0", nfse.resolucao(0).path("pCBSSN").asString());
+        assertEquals("CALCULADO", nfse.objeto(0).path("estadoItem").asString());
+        assertEquals("0.00", nfse.trib(0).path("vCBSSN").asString());
 
         Resposta nfe = enviar(crt("55", "1", null, linha(), itemCrt(1, "90", "410001", "100.00")));
-        assertEquals("SEM_ALIQUOTA", nfe.resolucao(0).path("tipoAliquota").asText());
+        assertEquals("SEM_ALIQUOTA", nfe.resolucao(0).path("tipoAliquota").asString());
     }
 
     @Test
     void regra3_anexoSemIss_parUnico_familiaCrt() throws Exception {
         Resposta resposta = enviar(crt("55", "1", null, linha(), itemCrt(1, "01", "000001", "1000.00"),
                 itemCrt(2, "03", "000001", "500.00")));
-        assertEquals("PAR_UNICO", resposta.resolucao(0).path("tipoAliquota").asText());
-        assertEquals("ANEXO_SEM_ISS", resposta.resolucao(0).path("regraAliquota").asText());
-        assertEquals("I", resposta.resolucao(0).path("anexoAplicado").asText());
-        assertEquals("1.1612", resposta.resolucao(0).path("pCBSSN").asText());
+        assertEquals("PAR_UNICO", resposta.resolucao(0).path("tipoAliquota").asString());
+        assertEquals("ANEXO_SEM_ISS", resposta.resolucao(0).path("regraAliquota").asString());
+        assertEquals("I", resposta.resolucao(0).path("anexoAplicado").asString());
+        assertEquals("1.1612", resposta.resolucao(0).path("pCBSSN").asString());
         // 1000 × 1,1612% = 11,612 ⇒ 11,61; 1000 × 0,0129% = 0,129 ⇒ 0,13.
-        assertEquals("11.61", resposta.trib(0).path("vCBSSN").asText());
-        assertEquals("0.13", resposta.trib(0).path("vIBSSN").asText());
-        assertEquals("II", resposta.resolucao(1).path("anexoAplicado").asText());
+        assertEquals("11.61", resposta.trib(0).path("vCBSSN").asString());
+        assertEquals("0.13", resposta.trib(0).path("vIBSSN").asString());
+        assertEquals("II", resposta.resolucao(1).path("anexoAplicado").asString());
     }
 
     @ParameterizedTest(name = "regApIBSCBSSN {0} + regApTribSN {1}")
@@ -409,11 +409,11 @@ class SimplesNacionalNaoAssistidoControllerTest {
     void regra4_issForaDoSimples_nfse(String regAp, String regApTrib) throws Exception {
         Resposta resposta = enviar(nfse("3", regAp, regApTrib, linha(), item("cAtivSN", "07", "tribISSQN", "1",
                 "tpRetISSQN", "1")));
-        assertEquals("ISS_FORA_DO_SIMPLES", resposta.resolucao(0).path("regraAliquota").asText());
-        assertEquals("SEM_REDISTRIBUICAO", resposta.resolucao(0).path("tipoAliquota").asText());
-        assertEquals("1.99", resposta.resolucao(0).path("pCBSSN").asText());
+        assertEquals("ISS_FORA_DO_SIMPLES", resposta.resolucao(0).path("regraAliquota").asString());
+        assertEquals("SEM_REDISTRIBUICAO", resposta.resolucao(0).path("tipoAliquota").asString());
+        assertEquals("1.99", resposta.resolucao(0).path("pCBSSN").asString());
         // NFS-e: 1,99% com 2 casas; 10000 × 1,99% = 199,00.
-        assertEquals("199.00", resposta.trib(0).path("vCBSSN").asText());
+        assertEquals("199.00", resposta.trib(0).path("vCBSSN").asString());
     }
 
     @Test
@@ -422,7 +422,7 @@ class SimplesNacionalNaoAssistidoControllerTest {
         impedida.put("impedimentoSublimite", true);
         Resposta resposta = enviar(nfse("3", "2", "2", impedida, item("cAtivSN", "07", "tribISSQN", "1",
                 "tpRetISSQN", "1")));
-        assertEquals("ISS_FORA_DO_SIMPLES", resposta.resolucao(0).path("regraAliquota").asText());
+        assertEquals("ISS_FORA_DO_SIMPLES", resposta.resolucao(0).path("regraAliquota").asString());
         assertTrue(resposta.corpo().at("/resolucaoAliquotas/indSublimite").asBoolean());
         assertTrue(resposta.corpo().at("/resolucaoAliquotas/avisos").isEmpty());
     }
@@ -432,56 +432,56 @@ class SimplesNacionalNaoAssistidoControllerTest {
         // CT-e, atividade 05 (Anexo III, sem ISS): com CRT 2 decide a regra 4, antes da 5.
         Resposta sublimite = enviar(crt("57", "2", null, linha(), itemCrt(1, "05", "000001", "1000.00")));
         assertEquals(200, sublimite.status(), sublimite.corpo()::toString);
-        assertEquals("ISS_FORA_DO_SIMPLES", sublimite.resolucao(0).path("regraAliquota").asText());
-        assertEquals("SEM_REDISTRIBUICAO", sublimite.resolucao(0).path("tipoAliquota").asText());
+        assertEquals("ISS_FORA_DO_SIMPLES", sublimite.resolucao(0).path("regraAliquota").asString());
+        assertEquals("SEM_REDISTRIBUICAO", sublimite.resolucao(0).path("tipoAliquota").asString());
         // 1000 × 1,99% = 19,90 (família CRT: precisão integral).
-        assertEquals("19.90", sublimite.trib(0).path("vCBSSN").asText());
+        assertEquals("19.90", sublimite.trib(0).path("vCBSSN").asString());
         assertTrue(sublimite.trib(0).path("vIBSSN").isMissingNode());
     }
 
     @Test
     void regra5_atividadeSemIss_nasDuasFamilias() throws Exception {
         Resposta nfse = enviarNfsePadrao("11");
-        assertEquals("ATIVIDADE_SEM_ISS", nfse.resolucao(0).path("regraAliquota").asText());
-        assertEquals("SEM_REDISTRIBUICAO", nfse.resolucao(0).path("tipoAliquota").asText());
+        assertEquals("ATIVIDADE_SEM_ISS", nfse.resolucao(0).path("regraAliquota").asString());
+        assertEquals("SEM_REDISTRIBUICAO", nfse.resolucao(0).path("tipoAliquota").asString());
 
         Resposta nfcom = enviar(crt("62", "1", null, linha(), itemCrt(1, "06", "000001", "1000.00")));
         assertEquals(200, nfcom.status(), nfcom.corpo()::toString);
-        assertEquals("ATIVIDADE_SEM_ISS", nfcom.resolucao(0).path("regraAliquota").asText());
-        assertEquals("1.99", nfcom.resolucao(0).path("pCBSSN").asText());
+        assertEquals("ATIVIDADE_SEM_ISS", nfcom.resolucao(0).path("regraAliquota").asString());
+        assertEquals("1.99", nfcom.resolucao(0).path("pCBSSN").asString());
     }
 
     @ParameterizedTest(name = "tribISSQN {0}")
     @CsvSource({ "2", "3", "4" })
     void regra6_issNaoIncide(String tribISSQN) throws Exception {
         Resposta resposta = enviarNfsePadrao("14", "tribISSQN", tribISSQN);
-        assertEquals("ISS_NAO_INCIDE", resposta.resolucao(0).path("regraAliquota").asText());
-        assertEquals("IV", resposta.resolucao(0).path("anexoAplicado").asText());
-        assertEquals("1.85", resposta.resolucao(0).path("pCBSSN").asText());
+        assertEquals("ISS_NAO_INCIDE", resposta.resolucao(0).path("regraAliquota").asString());
+        assertEquals("IV", resposta.resolucao(0).path("anexoAplicado").asString());
+        assertEquals("1.85", resposta.resolucao(0).path("pCBSSN").asString());
     }
 
     @Test
     void regra7_isencaoMunicipal() throws Exception {
         Resposta resposta = enviarNfsePadrao("12", "tribISSQN", "1", "tpRetISSQN", "1", "tpBM", "1");
-        assertEquals("ISENCAO_MUNICIPAL", resposta.resolucao(0).path("regraAliquota").asText());
-        assertEquals("SEM_REDISTRIBUICAO", resposta.resolucao(0).path("tipoAliquota").asText());
+        assertEquals("ISENCAO_MUNICIPAL", resposta.resolucao(0).path("regraAliquota").asString());
+        assertEquals("SEM_REDISTRIBUICAO", resposta.resolucao(0).path("tipoAliquota").asString());
     }
 
     @ParameterizedTest(name = "tpRetISSQN {0}")
     @CsvSource({ "2", "3" })
     void regra8_issRetido(String tpRetISSQN) throws Exception {
         Resposta resposta = enviarNfsePadrao("07", "tribISSQN", "1", "tpRetISSQN", tpRetISSQN);
-        assertEquals("ISS_RETIDO", resposta.resolucao(0).path("regraAliquota").asText());
-        assertEquals("SEM_REDISTRIBUICAO", resposta.resolucao(0).path("tipoAliquota").asText());
+        assertEquals("ISS_RETIDO", resposta.resolucao(0).path("regraAliquota").asString());
+        assertEquals("SEM_REDISTRIBUICAO", resposta.resolucao(0).path("tipoAliquota").asString());
     }
 
     @Test
     void regra9_padrao_comRedistribuicao() throws Exception {
         Resposta resposta = enviarNfsePadrao("13", "tribISSQN", "1", "tpRetISSQN", "1", "tpBM", "2");
-        assertEquals("PADRAO", resposta.resolucao(0).path("regraAliquota").asText());
-        assertEquals("COM_REDISTRIBUICAO", resposta.resolucao(0).path("tipoAliquota").asText());
-        assertEquals("2.0119", resposta.resolucao(0).path("pCBSSN").asText());
-        assertEquals("RESOLVIDA", resposta.resolucao(0).path("motivo").asText());
+        assertEquals("PADRAO", resposta.resolucao(0).path("regraAliquota").asString());
+        assertEquals("COM_REDISTRIBUICAO", resposta.resolucao(0).path("tipoAliquota").asString());
+        assertEquals("2.0119", resposta.resolucao(0).path("pCBSSN").asString());
+        assertEquals("RESOLVIDA", resposta.resolucao(0).path("motivo").asString());
     }
 
     @Test
@@ -491,18 +491,18 @@ class SimplesNacionalNaoAssistidoControllerTest {
         linha.put("fatorR", false);
         Resposta resposta = enviar(nfse("3", "1", "1", linha, item("cAtivSN", "09", "tribISSQN", "2")));
         JsonNode resolucao = resposta.resolucao(0);
-        assertEquals("V", resolucao.path("anexoAplicado").asText());
-        assertEquals("SEM_REDISTRIBUICAO", resolucao.path("tipoAliquota").asText());
-        assertEquals("ISS_NAO_INCIDE", resolucao.path("regraAliquota").asText());
-        assertEquals("3.2534", resolucao.path("pCBSSN").asText());
-        assertTrue(resolucao.path("avisos").get(0).asText().contains("Par sem redistribuição do ISS ausente"));
-        assertEquals("CALCULADO", resposta.objeto(0).path("estadoItem").asText());
+        assertEquals("V", resolucao.path("anexoAplicado").asString());
+        assertEquals("SEM_REDISTRIBUICAO", resolucao.path("tipoAliquota").asString());
+        assertEquals("ISS_NAO_INCIDE", resolucao.path("regraAliquota").asString());
+        assertEquals("3.2534", resolucao.path("pCBSSN").asString());
+        assertTrue(resolucao.path("avisos").get(0).asString().contains("Par sem redistribuição do ISS ausente"));
+        assertEquals("CALCULADO", resposta.objeto(0).path("estadoItem").asString());
     }
 
     @Test
     void fatorR_atividade09_anexoIII() throws Exception {
         Resposta resposta = enviarNfsePadrao("09", "tribISSQN", "1", "tpRetISSQN", "1");
-        assertEquals("III", resposta.resolucao(0).path("anexoAplicado").asText());
+        assertEquals("III", resposta.resolucao(0).path("anexoAplicado").asString());
         assertTrue(resposta.corpo().at("/resolucaoAliquotas/fatorR").asBoolean());
     }
 
@@ -514,36 +514,36 @@ class SimplesNacionalNaoAssistidoControllerTest {
         item.put("tribISSQN", "2");
         item.put("tpRetISSQN", "2");
         Resposta resposta = enviar(crt("55", "1", null, linha(), item));
-        assertEquals("CALCULADO", resposta.objeto(0).path("estadoItem").asText());
-        assertTrue(resposta.resolucao(0).path("avisos").get(0).asText().contains("tribISSQN, tpRetISSQN"));
+        assertEquals("CALCULADO", resposta.objeto(0).path("estadoItem").asString());
+        assertTrue(resposta.resolucao(0).path("avisos").get(0).asString().contains("tribISSQN, tpRetISSQN"));
     }
 
     @Test
     void vsn036_037_038_camposDoIssNaNfse() throws Exception {
         Resposta semTrib = enviarNfsePadrao("07");
-        assertEquals("VSN-036", semTrib.objeto(0).path("erros").get(0).path("code").asText());
-        assertEquals("#/itens/0/tribISSQN", semTrib.objeto(0).path("erros").get(0).path("pointer").asText());
+        assertEquals("VSN-036", semTrib.objeto(0).path("erros").get(0).path("code").asString());
+        assertEquals("#/itens/0/tribISSQN", semTrib.objeto(0).path("erros").get(0).path("pointer").asString());
 
         Resposta semRet = enviarNfsePadrao("07", "tribISSQN", "1");
-        assertEquals("VSN-037", semRet.objeto(0).path("erros").get(0).path("code").asText());
+        assertEquals("VSN-037", semRet.objeto(0).path("erros").get(0).path("code").asString());
 
         Resposta bmInvalido = enviarNfsePadrao("12", "tribISSQN", "1", "tpRetISSQN", "1", "tpBM", "7");
-        assertEquals("VSN-038", bmInvalido.objeto(0).path("erros").get(0).path("code").asText());
+        assertEquals("VSN-038", bmInvalido.objeto(0).path("erros").get(0).path("code").asString());
     }
 
     @Test
     void camposDoIss_desconsideradosNaNfse_comAviso() throws Exception {
         Resposta retencaoComImunidade = enviarNfsePadrao("07", "tribISSQN", "2", "tpRetISSQN", "2");
-        assertEquals("ISS_NAO_INCIDE", retencaoComImunidade.resolucao(0).path("regraAliquota").asText());
-        assertTrue(retencaoComImunidade.resolucao(0).path("avisos").get(0).asText().contains("E0580"));
+        assertEquals("ISS_NAO_INCIDE", retencaoComImunidade.resolucao(0).path("regraAliquota").asString());
+        assertTrue(retencaoComImunidade.resolucao(0).path("avisos").get(0).asString().contains("E0580"));
 
         Resposta bmForaDas12e13 = enviarNfsePadrao("07", "tribISSQN", "1", "tpRetISSQN", "1", "tpBM", "1");
-        assertEquals("PADRAO", bmForaDas12e13.resolucao(0).path("regraAliquota").asText());
-        assertTrue(bmForaDas12e13.resolucao(0).path("avisos").get(0).asText().contains("E0536"));
+        assertEquals("PADRAO", bmForaDas12e13.resolucao(0).path("regraAliquota").asString());
+        assertTrue(bmForaDas12e13.resolucao(0).path("avisos").get(0).asString().contains("E0536"));
 
         Resposta isencaoComRetencao = enviarNfsePadrao("12", "tribISSQN", "1", "tpRetISSQN", "2", "tpBM", "1");
-        assertEquals("ISENCAO_MUNICIPAL", isencaoComRetencao.resolucao(0).path("regraAliquota").asText());
-        assertTrue(isencaoComRetencao.resolucao(0).path("avisos").get(0).asText().contains("E0594"));
+        assertEquals("ISENCAO_MUNICIPAL", isencaoComRetencao.resolucao(0).path("regraAliquota").asString());
+        assertTrue(isencaoComRetencao.resolucao(0).path("avisos").get(0).asString().contains("E0594"));
     }
 
     // ─── NFS-e: 1 item, IS, tpRBSN e alíquota de 2 casas ───────────────────────
@@ -560,10 +560,10 @@ class SimplesNacionalNaoAssistidoControllerTest {
     @Test
     void vsn035_impostoSeletivoNaNfse_eGrupoISForaDaResposta() throws Exception {
         Resposta comIs = enviarNfsePadrao("07", "tribISSQN", "1", "tpRetISSQN", "1", "valorImpostoSeletivo", "5.00");
-        assertEquals("VSN-035", comIs.objeto(0).path("erros").get(0).path("code").asText());
+        assertEquals("VSN-035", comIs.objeto(0).path("erros").get(0).path("code").asString());
 
         Resposta zero = enviarNfsePadrao("07", "tribISSQN", "1", "tpRetISSQN", "1", "valorImpostoSeletivo", "0.00");
-        assertEquals("CALCULADO", zero.objeto(0).path("estadoItem").asText());
+        assertEquals("CALCULADO", zero.objeto(0).path("estadoItem").asString());
         assertTrue(zero.trib(0).path("IS").isMissingNode());
         assertTrue(zero.corpo().path("total").path("totalIs").isMissingNode());
     }
@@ -572,13 +572,13 @@ class SimplesNacionalNaoAssistidoControllerTest {
     void nfse_aliquotaDe2Casas() throws Exception {
         Resposta resposta = enviarNfsePadrao("07", "tribISSQN", "1", "tpRetISSQN", "1");
         // Par com do Anexo III: 2,2154 ⇒ 2,22 e 0,0257 ⇒ 0,03.
-        assertEquals("2.2154", resposta.resolucao(0).path("pCBSSN").asText());
-        assertEquals("2.22", resposta.trib(0).path("pCBSSN").asText());
-        assertEquals("0.03", resposta.trib(0).path("pIBSSN").asText());
-        assertEquals("222.00", resposta.trib(0).path("vCBSSN").asText());
-        assertEquals("3.00", resposta.trib(0).path("vIBSSN").asText());
-        assertEquals("225.00", resposta.trib(0).path("totalItem").asText());
-        assertTrue(resposta.trib(0).path("memoriaCalculo").path("cbs").asText().contains("2,22%"));
+        assertEquals("2.2154", resposta.resolucao(0).path("pCBSSN").asString());
+        assertEquals("2.22", resposta.trib(0).path("pCBSSN").asString());
+        assertEquals("0.03", resposta.trib(0).path("pIBSSN").asString());
+        assertEquals("222.00", resposta.trib(0).path("vCBSSN").asString());
+        assertEquals("3.00", resposta.trib(0).path("vIBSSN").asString());
+        assertEquals("225.00", resposta.trib(0).path("totalItem").asString());
+        assertTrue(resposta.trib(0).path("memoriaCalculo").path("cbs").asString().contains("2,22%"));
     }
 
     @Test
@@ -588,9 +588,9 @@ class SimplesNacionalNaoAssistidoControllerTest {
         operacao.put("tpEnteGov", "1");
         Resposta resposta = enviar(operacao);
         // União: pCBS' = 2,2154 + 0,0257 = 2,2411 ⇒ 2,24 (arredondando antes daria 2,22 + 0,03 = 2,25).
-        assertEquals("2.24", resposta.trib(0).path("pCBSSN").asText());
-        assertEquals("224.00", resposta.trib(0).path("vCBSSN").asText());
-        assertEquals("0.00", resposta.trib(0).path("vIBSSN").asText());
+        assertEquals("2.24", resposta.trib(0).path("pCBSSN").asString());
+        assertEquals("224.00", resposta.trib(0).path("vCBSSN").asString());
+        assertEquals("0.00", resposta.trib(0).path("vIBSSN").asString());
     }
 
     @Test
@@ -599,9 +599,9 @@ class SimplesNacionalNaoAssistidoControllerTest {
         linha.put("anexoI", par("1.16123456789", "0.0129"));
         Resposta resposta = enviar(crt("55", "1", null, linha, itemCrt(1, "01", "000001", "10000.00")));
         // 10000 × 1,16123456789% = 116,123456789 ⇒ 116,12; apresentação com 4 casas.
-        assertEquals("116.12", resposta.trib(0).path("vCBSSN").asText());
-        assertEquals("1.1612", resposta.trib(0).path("pCBSSN").asText());
-        assertEquals("1.16123456789", resposta.resolucao(0).path("pCBSSN").asText());
+        assertEquals("116.12", resposta.trib(0).path("vCBSSN").asString());
+        assertEquals("1.1612", resposta.trib(0).path("pCBSSN").asString());
+        assertEquals("1.16123456789", resposta.resolucao(0).path("pCBSSN").asString());
     }
 
     @ParameterizedTest(name = "cClassTrib {0} (tpRBSN {1})")
@@ -609,18 +609,18 @@ class SimplesNacionalNaoAssistidoControllerTest {
     void nfse_tpRBSNDiferenteDe1_valoresZerados(String cClassTrib, String tpRBSN, String receita) throws Exception {
         Resposta resposta = enviarNfsePadrao("07", "tribISSQN", "1", "tpRetISSQN", "1", "cClassTrib", cClassTrib);
         assertEquals(200, resposta.status(), resposta.corpo()::toString);
-        assertEquals(tpRBSN, resposta.trib(0).path("tpRBSN").asText());
-        assertEquals(receita, resposta.trib(0).path("vRBSNitem").asText());
-        assertEquals("0.00", resposta.trib(0).path("vCBSSN").asText());
-        assertEquals("0.00", resposta.trib(0).path("vCBSPendSusp").asText());
+        assertEquals(tpRBSN, resposta.trib(0).path("tpRBSN").asString());
+        assertEquals(receita, resposta.trib(0).path("vRBSNitem").asString());
+        assertEquals("0.00", resposta.trib(0).path("vCBSSN").asString());
+        assertEquals("0.00", resposta.trib(0).path("vCBSPendSusp").asString());
     }
 
     @Test
     void familiaCrt_tpRBSN4_pendenteSuspenso() throws Exception {
         Resposta resposta = enviar(crt("55", "1", null, linha(), itemCrt(1, "01", "550001", "1000.00")));
-        assertEquals("4", resposta.trib(0).path("tpRBSN").asText());
-        assertEquals("0.00", resposta.trib(0).path("vCBSSN").asText());
-        assertEquals("11.61", resposta.trib(0).path("vCBSPendSusp").asText());
+        assertEquals("4", resposta.trib(0).path("tpRBSN").asString());
+        assertEquals("0.00", resposta.trib(0).path("vCBSSN").asString());
+        assertEquals("11.61", resposta.trib(0).path("vCBSPendSusp").asString());
     }
 
     // ─── PENDENTE e PENDENTE_SUBLIMITE ─────────────────────────────────────────
@@ -630,10 +630,10 @@ class SimplesNacionalNaoAssistidoControllerTest {
         Resposta resposta = enviar(nfse("4", "1", "1", linha(), item("cAtivSN", "07", "tribISSQN", "1",
                 "tpRetISSQN", "1")));
         assertEquals("PENDENTE", resposta.texto("/oper/regimeApuracao"));
-        assertEquals("0.00", resposta.trib(0).path("vCBSSN").asText());
-        assertEquals("222.00", resposta.trib(0).path("vCBSPendSusp").asText());
-        assertEquals("3.00", resposta.trib(0).path("vIBSPendSusp").asText());
-        assertEquals("0.00", resposta.trib(0).path("totalItem").asText());
+        assertEquals("0.00", resposta.trib(0).path("vCBSSN").asString());
+        assertEquals("222.00", resposta.trib(0).path("vCBSPendSusp").asString());
+        assertEquals("3.00", resposta.trib(0).path("vIBSPendSusp").asString());
+        assertEquals("0.00", resposta.trib(0).path("totalItem").asString());
     }
 
     @Test
@@ -644,8 +644,8 @@ class SimplesNacionalNaoAssistidoControllerTest {
         assertTrue(resposta.trib(0).path("vIBSPendSusp").isMissingNode());
         assertTrue(resposta.trib(0).path("pIBSSN").isMissingNode());
         // regApTribSN 2 ⇒ par sem: 1,99% ⇒ 199,00 pendente/suspenso.
-        assertEquals("199.00", resposta.trib(0).path("vCBSPendSusp").asText());
-        assertEquals("ISS_FORA_DO_SIMPLES", resposta.resolucao(0).path("regraAliquota").asText());
+        assertEquals("199.00", resposta.trib(0).path("vCBSPendSusp").asString());
+        assertEquals("ISS_FORA_DO_SIMPLES", resposta.resolucao(0).path("regraAliquota").asString());
     }
 
     // ─── Avisos da operação e saída ────────────────────────────────────────────
@@ -656,18 +656,18 @@ class SimplesNacionalNaoAssistidoControllerTest {
                 "tpRetISSQN", "1")));
         JsonNode avisos = incoerente.corpo().at("/resolucaoAliquotas/avisos");
         assertEquals(2, avisos.size(), avisos::toString);
-        assertTrue(avisos.get(0).asText().contains("SN_SUBLIMITE"));
-        assertTrue(avisos.get(1).asText().contains("incoerente"));
+        assertTrue(avisos.get(0).asString().contains("SN_SUBLIMITE"));
+        assertTrue(avisos.get(1).asString().contains("incoerente"));
         // regApIBSCBSSN 2 também decide a regra 4.
-        assertEquals("ISS_FORA_DO_SIMPLES", incoerente.resolucao(0).path("regraAliquota").asText());
+        assertEquals("ISS_FORA_DO_SIMPLES", incoerente.resolucao(0).path("regraAliquota").asString());
 
         Map<String, Object> impedida = linha();
         impedida.put("impedimentoSublimite", true);
         impedida.put("anexoIII", anexoComIss("2.2154", null, par("1.99", null)));
         Resposta pleno = enviar(nfse("3", "1", "1", impedida, item("cAtivSN", "07", "tribISSQN", "1",
                 "tpRetISSQN", "1")));
-        assertTrue(pleno.corpo().at("/resolucaoAliquotas/avisos/0").asText().contains("SN_PLENO"));
-        assertEquals("VSN-006", pleno.objeto(0).path("erros").get(0).path("code").asText());
+        assertTrue(pleno.corpo().at("/resolucaoAliquotas/avisos/0").asString().contains("SN_PLENO"));
+        assertEquals("VSN-006", pleno.objeto(0).path("erros").get(0).path("code").asString());
     }
 
     @Test
@@ -678,8 +678,8 @@ class SimplesNacionalNaoAssistidoControllerTest {
         assertFalse(bloco.path("indSublimite").asBoolean());
         assertTrue(bloco.path("niContribuinte").isMissingNode());
         assertTrue(bloco.path("nsu").isMissingNode());
-        assertEquals("07", resposta.resolucao(0).path("cAtivSN").asText());
-        assertEquals("CALCULADO", resposta.objeto(0).path("estadoItem").asText());
+        assertEquals("07", resposta.resolucao(0).path("cAtivSN").asString());
+        assertEquals("CALCULADO", resposta.objeto(0).path("estadoItem").asString());
         // Ordem dos blocos: oper, resolucaoAliquotas, objetos, total.
         List<String> campos = new ArrayList<>();
         campos.addAll(resposta.corpo().propertyNames());
@@ -689,8 +689,8 @@ class SimplesNacionalNaoAssistidoControllerTest {
     @Test
     void itemNaoImplementado_listadoNaResolucao() throws Exception {
         Resposta resposta = enviar(crt("55", "1", null, linha(), itemCrt(1, "01", "620001", "100.00")));
-        assertEquals("NAO_IMPLEMENTADO", resposta.objeto(0).path("estadoItem").asText());
-        assertEquals("ITEM_NAO_IMPLEMENTADO", resposta.resolucao(0).path("motivo").asText());
+        assertEquals("NAO_IMPLEMENTADO", resposta.objeto(0).path("estadoItem").asString());
+        assertEquals("ITEM_NAO_IMPLEMENTADO", resposta.resolucao(0).path("motivo").asString());
     }
 
     @Test
@@ -704,7 +704,7 @@ class SimplesNacionalNaoAssistidoControllerTest {
         assertFalse(naoAssistido.path("deprecated").asBoolean());
         JsonNode classico = caminhos.path("/calculadora/observabilidade/simples-nacional").path("post");
         assertTrue(classico.path("deprecated").asBoolean(), "clássico marcado como deprecated");
-        assertTrue(classico.path("description").asText().contains("nao-assistido"));
+        assertTrue(classico.path("description").asString().contains("nao-assistido"));
         JsonNode esquemas = documento.path("components").path("schemas");
         assertFalse(esquemas.path("AliquotasEfetivasInput").isMissingNode());
         assertFalse(esquemas.path("ResolucaoAliquotasNaoAssistido").isMissingNode());
@@ -718,16 +718,16 @@ class SimplesNacionalNaoAssistidoControllerTest {
                     .param("codigo", codigo)).andReturn();
             assertEquals(200, resultado.getResponse().getStatus(), codigo);
             JsonNode corpo = JSON.readTree(resultado.getResponse().getContentAsByteArray());
-            assertEquals(codigo, corpo.path("codigo").asText());
-            assertFalse(corpo.path("titulo").asText().isBlank());
+            assertEquals(codigo, corpo.path("codigo").asString());
+            assertFalse(corpo.path("titulo").asString().isBlank());
         }
     }
 
     @Test
     void cAtivSNDesconhecido_naoCalculado() throws Exception {
         Resposta resposta = enviar(crt("55", "1", null, linha(), itemCrt(1, "77", "000001", "100.00")));
-        assertEquals("NAO_CALCULADO", resposta.objeto(0).path("estadoItem").asText());
-        assertEquals("ATIVIDADE_DESCONHECIDA", resposta.resolucao(0).path("motivo").asText());
+        assertEquals("NAO_CALCULADO", resposta.objeto(0).path("estadoItem").asString());
+        assertEquals("ATIVIDADE_DESCONHECIDA", resposta.resolucao(0).path("motivo").asString());
         assertTrue(resposta.resolucao(0).path("regraAliquota").isNull());
     }
 }

@@ -118,19 +118,19 @@ class MotivoEstadoSimplesControllerTest {
     }
 
     private static void assertNaoCalculado(JsonNode objeto, String codigo, String descricao) {
-        assertEquals("NAO_CALCULADO", objeto.path("estadoItem").asText(), objeto::toString);
-        assertEquals(codigo, objeto.at("/motivoEstado/codigo").asText(), objeto::toString);
-        assertEquals(descricao, objeto.at("/motivoEstado/descricao").asText());
+        assertEquals("NAO_CALCULADO", objeto.path("estadoItem").asString(), objeto::toString);
+        assertEquals(codigo, objeto.at("/motivoEstado/codigo").asString(), objeto::toString);
+        assertEquals(descricao, objeto.at("/motivoEstado/descricao").asString());
         assertTrue(objeto.path("erros").isMissingNode());
         // Ordem do item: nObj, estadoItem, motivoEstado, tribCalc.
         List<String> campos = new ArrayList<>();
         campos.addAll(objeto.propertyNames());
         assertEquals(List.of("nObj", "estadoItem", "motivoEstado", "tribCalc"), campos);
-        assertEquals("1000.00", objeto.at("/tribCalc/vRBSNitem").asText());
+        assertEquals("1000.00", objeto.at("/tribCalc/vRBSNitem").asString());
     }
 
     private static void assertCalculadoSemMotivo(JsonNode objeto) {
-        assertEquals("CALCULADO", objeto.path("estadoItem").asText(), objeto::toString);
+        assertEquals("CALCULADO", objeto.path("estadoItem").asString(), objeto::toString);
         assertTrue(objeto.path("motivoEstado").isMissingNode(), objeto::toString);
     }
 
@@ -181,7 +181,7 @@ class MotivoEstadoSimplesControllerTest {
         // ausente ou desconhecido, o motivo é o do regime (precedência).
         JsonNode resposta = enviar(ENDPOINT_NAO_ASSISTIDO, operacao("55", "1", "1", null, List.of(
                 itemCrt(1, "01"), itemCrt(2, null), itemCrt(3, "99"))), 200);
-        assertEquals("SOMENTE_RECEITA", resposta.at("/oper/regimeApuracao").asText());
+        assertEquals("SOMENTE_RECEITA", resposta.at("/oper/regimeApuracao").asString());
         for (int i = 0; i < 3; i++) {
             assertNaoCalculado(resposta.at("/objetos/" + i), "REGIME_SOMENTE_RECEITA", DESCRICAO_SOMENTE_RECEITA);
         }
@@ -197,14 +197,14 @@ class MotivoEstadoSimplesControllerTest {
 
         JsonNode naoAssistido = enviar(ENDPOINT_NAO_ASSISTIDO, operacao(tpDoc, "1", null, linha(), List.of(
                 itemCrt(1, "01"))), 422);
-        assertEquals("VSN-015", naoAssistido.at("/errors/0/code").asText());
-        assertEquals("#/tpDoc", naoAssistido.at("/errors/0/pointer").asText());
-        assertEquals(mensagem, naoAssistido.at("/errors/0/detail").asText());
+        assertEquals("VSN-015", naoAssistido.at("/errors/0/code").asString());
+        assertEquals("#/tpDoc", naoAssistido.at("/errors/0/pointer").asString());
+        assertEquals(mensagem, naoAssistido.at("/errors/0/detail").asString());
 
         JsonNode classico = enviar(ENDPOINT_CLASSICO, operacao(tpDoc, "1", null, null, List.of(
                 itemClassico(1, "01"))), 422);
-        assertEquals("VSN-015", classico.at("/errors/0/code").asText());
-        assertEquals(mensagem, classico.at("/errors/0/detail").asText());
+        assertEquals("VSN-015", classico.at("/errors/0/code").asString());
+        assertEquals(mensagem, classico.at("/errors/0/detail").asString());
     }
 
     @ParameterizedTest(name = "tpDoc {0} ⇒ aceito")

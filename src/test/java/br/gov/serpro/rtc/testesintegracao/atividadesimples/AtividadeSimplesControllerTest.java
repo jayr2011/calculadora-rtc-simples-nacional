@@ -349,7 +349,7 @@ class AtividadeSimplesControllerTest {
             for (JsonNode atividade : atividades) {
                 assertEquals(true, atividade.get("compativelComClassTrib").asBoolean(),
                         () -> "cClassTrib " + cClassTrib + " não deveria marcar a atividade "
-                                + atividade.get("codigo").asText());
+                                + atividade.get("codigo").asString());
                 assertEquals(true, atividade.get("disponivel").asBoolean());
             }
         }
@@ -556,7 +556,7 @@ class AtividadeSimplesControllerTest {
                           "baseCalculo": "100.00",
                           "valorImpostoSeletivo": "0.00"
                         }
-                        """.formatted(i + 1, atividades.get(i).get("codigo").asText()));
+                        """.formatted(i + 1, atividades.get(i).get("codigo").asString()));
             }
             String operacao = """
                     {
@@ -578,9 +578,9 @@ class AtividadeSimplesControllerTest {
             assertEquals(atividades.size(), objetos.size());
 
             for (int i = 0; i < atividades.size(); i++) {
-                String codigo = atividades.get(i).get("codigo").asText();
+                String codigo = atividades.get(i).get("codigo").asString();
                 boolean admissivel = atividades.get(i).get("admissivelNoDocumento").asBoolean();
-                String estado = objetos.get(i).get("estadoItem").asText();
+                String estado = objetos.get(i).get("estadoItem").asString();
                 assertEquals(admissivel ? "CALCULADO" : "NAO_CALCULADO", estado,
                         () -> String.format("tpDoc %s, atividade %s: admissivelNoDocumento=%s diverge do estado %s "
                                 + "do cálculo", tpDoc, codigo, admissivel, estado));

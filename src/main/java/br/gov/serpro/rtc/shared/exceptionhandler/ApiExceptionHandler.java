@@ -13,8 +13,6 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.lang.NonNull;
-import org.springframework.lang.Nullable;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -22,6 +20,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import br.gov.serpro.rtc.shared.exceptionhandler.dto.ErroDetalhe;
 import br.gov.serpro.rtc.shared.exceptionhandler.enumeration.ProblemType;
@@ -50,10 +50,11 @@ import lombok.extern.slf4j.Slf4j;
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final URI TYPE_PADRAO = URI.create("about:blank");
+    private static final String ERRO_INTERNO = "Erro interno do sistema";
 
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(@NonNull Exception ex, @Nullable Object body, @NonNull HttpHeaders headers,
-            @NonNull HttpStatusCode statusCode, @NonNull WebRequest request) {
+            @NonNull  HttpStatusCode statusCode, @NonNull WebRequest request) {
 
         // Estratégia simples: apenas erros 500+ são logados como ERROR (erros reais)
         // Erros 400-499 são comportamento esperado (erros de negócio/validação)
@@ -97,7 +98,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         String detail = String.format("Parâmetro inválido [%s: %s] ", ex.getPropertyName(), ex.getValue());
         ProblemDetail problemDetail = createProblem(ex, status);
         problemDetail.setDetail(detail);
-        problemDetail.setProperty("errors", List.of(
+        problemDetail.setProperty(ERRO_INTERNO, List.of(
                 erroSemCatalogo("Tipo de argumento inválido", ex.getPropertyName(), detail.trim())));
         return handleExceptionInternal(ex, problemDetail, new HttpHeaders(), status, request);
     }
@@ -116,7 +117,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                 ex.getParameterName(), ex.getParameterType());
         ProblemDetail problemDetail = createProblem(ex, httpStatus);
         problemDetail.setDetail(detail);
-        problemDetail.setProperty("errors", List.of(
+        problemDetail.setProperty(ERRO_INTERNO, List.of(
                 erroSemCatalogo("Parâmetro obrigatório ausente", ex.getParameterName(), detail)));
         return handleExceptionInternal(ex, problemDetail, headers, httpStatus, request);
     }
@@ -138,7 +139,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             detailMessage.append(String.format("[%s: %s] ", error.getField(), error.getDefaultMessage()))
         );
         problemDetail.setDetail(detailMessage.toString());
-        problemDetail.setProperty("errors", ex.getBindingResult().getFieldErrors().stream()
+        problemDetail.setProperty(ERRO_INTERNO, ex.getBindingResult().getFieldErrors().stream()
                 .map(error -> erroSemCatalogo("Campo inválido", error.getField(), error.getDefaultMessage()))
                 .toList());
         return handleExceptionInternal(ex, problemDetail, headers, httpStatus, request);
@@ -153,7 +154,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
      */
     @ExceptionHandler(ErrosCalculoException.class)
     ResponseEntity<ProblemDetail> handleErrosCalculoException(ErrosCalculoException ex, WebRequest request) {
-        HttpStatus status = HttpStatus.UNPROCESSABLE_ENTITY;
+        HttpStatus status = HttpStatus.UNPROCESSABLE_CONTENT;
         List<ErroDetalhe> erros = ex.getErros();
 
         log.debug("Erros de observabilidade: {} erro(s) | URI: {}",
@@ -164,7 +165,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         problemDetail.setTitle("Erros no processamento do cálculo do Simples Nacional");
         problemDetail.setDetail(String.format("O cálculo contém %d erro(s).", erros.size()));
         problemDetail.setProperty("timestamp", Instant.now());
-        problemDetail.setProperty("errors", erros);
+        problemDetail.setProperty(ERRO_INTERNO, erros);
         return ResponseEntity.status(status).body(problemDetail);
     }
 
